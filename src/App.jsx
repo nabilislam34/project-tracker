@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import ProjectForm from './components/ProjectForm'
 import ProjectList from './components/ProjectList'
 import Statistics from './components/Statistics'
+import CityBackground from './components/CityBackground'
 
 const STORAGE_KEY = 'project-tracker-items'
 
@@ -16,6 +17,7 @@ const loadProjects = () => {
 const App = () => {
   const [projects, setProjects] = useState(loadProjects)
   const [filter, setFilter] = useState('all')
+  const [sort, setSort] = useState('newest')
 
   useEffect(() => {
     try {
@@ -51,25 +53,38 @@ const App = () => {
     .filter((p) => p.status !== 'done')
     .sort((a, b) => new Date(a.created) - new Date(b.created))[0]
 
-  const shown = filter === 'all' ? projects : projects.filter((p) => p.status === filter)
+  const toggleSort = () => setSort(sort === 'newest' ? 'oldest' : 'newest')
+
+  const shown = (filter === 'all' ? projects : projects.filter((p) => p.status === filter))
+    .slice()
+    .sort((a, b) =>
+      sort === 'newest'
+        ? new Date(b.created) - new Date(a.created)
+        : new Date(a.created) - new Date(b.created)
+    )
 
   return (
+    <>
+    <CityBackground />
     <div className="app">
-      <h1>Project Tracker</h1>
-      <p className="subtitle">Keep track of every project you have left open.</p>
-
-      <ProjectForm onAdd={addProject} />
-
-      <Statistics open={open} inProgress={inProgress} done={done} oldestOpen={oldestOpen} />
+      <div className="side">
+        <h1>Project Tracker</h1>
+        <p className="subtitle">Keep track of every project you have left open.</p>
+        <ProjectForm onAdd={addProject} />
+        <Statistics open={open} inProgress={inProgress} done={done} oldestOpen={oldestOpen} />
+      </div>
 
       <ProjectList
         projects={shown}
         filter={filter}
         onFilter={setFilter}
+        sort={sort}
+        onSort={toggleSort}
         onStatus={changeStatus}
         onDelete={deleteProject}
       />
     </div>
+    </>
   )
 }
 
